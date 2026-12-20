@@ -1,32 +1,45 @@
-# React + TypeScript + Vite
+# StockFlow
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+StockFlow is a frontend-only inventory management demonstration built with React, TypeScript, Vite, Recharts, Zustand, and LocalStorage.
 
-Currently, two official plugins are available:
+## Features
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- Dashboard KPIs and inventory charts
+- Product, warehouse, supplier, customer, order, invoice, expense, and reporting screens
+- Stock operations and stock movement history
+- Point of sale checkout
+- Local PDF report generation
+- CSV product export
+- Command palette and simulated inventory assistant
+- Demo authentication and persistent browser state
+- Responsive desktop, tablet, and mobile layouts
 
-## React Compiler
+## Demo Accounts
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+| Role | Email | Password |
+|---|---|---|
+| Administrator | admin@stockflow.demo | Admin@123 |
+| Inventory Manager | manager@stockflow.demo | Manager@123 |
+| Warehouse Staff | staff@stockflow.demo | Staff@123 |
 
-## Expanding the Oxlint configuration
+## Run Locally
 
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```bash
+npm install
+npm run dev
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+## Production Build
+
+```bash
+npm run build
+npm run preview
+```
+
+## Deployment
+
+Deploy the `dist` directory to Vercel, Netlify, or GitHub Pages. Configure SPA routing to rewrite application routes to `index.html`.
+
+## Data Storage
+
+Demo data is initialized once and stored in browser LocalStorage. Authentication is simulated only and must not be treated as production security. Reset or clear demo data from the Settings page.

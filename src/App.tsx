@@ -10,7 +10,7 @@ import {
   Plus, SlidersHorizontal, RefreshCw, LogOut, Building2, Undo2
 } from 'lucide-react'
 import {
-  Area, AreaChart, Bar, BarChart, CartesianGrid, Cell, Line, LineChart,
+  Area, AreaChart, Bar, BarChart, CartesianGrid, Cell, Line,
   Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis
 } from 'recharts'
 import { jsPDF } from 'jspdf'
@@ -49,8 +49,8 @@ function AppShell() {
 
   useEffect(() => {
     const handler = (event: KeyboardEvent) => {
-      if ((event.metaKey || event.ctrlKey) && event.key.toLower()) {
-        if (event.key.toLower() === 'k') {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase()) {
+        if (event.key.toLowerCase() === 'k') {
           event.preventDefault()
           setSearchOpen(true)
         }
@@ -66,7 +66,7 @@ function AppShell() {
     const term = search.toLowerCase()
     const products = state.products.filter(p => p.name.toLowerCase().includes(term) || p.sku.toLowerCase().includes(term)).slice(0, 5).map(p => ({ label: p.name, sub: p.sku, path: '/products' }))
     const customers = state.customers.filter(c => c.name.toLowerCase().includes(term)).slice(0, 3).map(c => ({ label: c.name, sub: c.company, path: '/customers' }))
-    const pages = navGroups.flatMap(g => g.items).filter(item => item[0].toLowerCase().includes(term)).slice(0, 5).map(item => ({ label: item[0], sub: 'Application page', path: item[1] }))
+    const pages = (navGroups as readonly any[]).flatMap(g => g.items).filter((item: any[]) => item[0].toLowerCase().includes(term)).slice(0, 5).map((item: any[]) => ({ label: item[0], sub: 'Application page', path: item[1] }))
     return [...pages, ...products, ...customers]
   }, [search, state])
 
@@ -214,7 +214,7 @@ function Dashboard({ analytics = false }: { analytics?: boolean }) {
             <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--chart-grid)" />
             <XAxis dataKey="month" axisLine={false} tickLine={false} tick={{ fill: 'var(--muted)', fontSize: 12 }} />
             <YAxis axisLine={false} tickLine={false} tick={{ fill: 'var(--muted)', fontSize: 12 }} tickFormatter={v => `₹${v / 100000}L`} />
-            <Tooltip formatter={(v: number) => formatINR(v)} contentStyle={{ borderRadius: 10, border: '1px solid var(--border)' }} />
+            <Tooltip formatter={(v) => formatINR(Number(v || 0))} contentStyle={{ borderRadius: 10, border: '1px solid var(--border)' }} />
             <Area type="monotone" dataKey="sales" stroke="#635bff" strokeWidth={2.5} fill="url(#salesFill)" />
             <Line type="monotone" dataKey="expenses" stroke="#f59e0b" strokeWidth={2} dot={false} />
           </AreaChart>
@@ -250,7 +250,7 @@ function ProductsPage() {
   const [view, setView] = useState<'table' | 'grid'>('table')
   const [page, setPage] = useState(1)
   const categories = ['All categories', ...new Set(s.products.map(p => p.category))]
-  const filtered = s.products.filter(p => (category === 'All categories' || p.category === category) && (`${p.name} ${p.sku}`.toLower()).includes(query.toLower()))
+  const filtered = s.products.filter(p => (category === 'All categories' || p.category === category) && (`${p.name} ${p.sku}`.toLowerCase()).includes(query.toLowerCase()))
   const pageSize = 8
   const rows = filtered.slice((page - 1) * pageSize, page * pageSize)
   const openEdit = (p: Product) => { setEditing(p); setModal(true) }
@@ -368,7 +368,7 @@ function OrdersPage({ kind }: { kind: 'sales' | 'purchases' }) {
   const [modal, setModal] = useState(false)
   const isSales = kind === 'sales'
   const rows = isSales ? s.sales : s.purchases
-  const filtered = rows.filter(r => r.id.toLowerCase().includes(query.toLower()) || (isSales ? r.customer : r.supplier).toLower().includes(query.toLower()))
+  const filtered = rows.filter((r: any) => r.id.toLowerCase().includes(query.toLowerCase()) || (isSales ? r.customer : r.supplier).toLowerCase().includes(query.toLowerCase()))
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     const fd = new FormData(event.currentTarget)
@@ -408,7 +408,7 @@ function GenericTable({ title, type }: { title: string; type: string }) {
   const [query, setQuery] = useState('')
   const [modal, setModal] = useState(false)
   const data = type === 'customers' ? s.customers : type === 'suppliers' ? s.suppliers : type === 'movements' ? s.movements : type === 'invoices' ? s.sales.slice(0, 150) : type === 'activity' ? s.movements : type === 'payments' ? s.customers : type === 'returns' ? s.sales.filter(o => o.status === 'Returned') : []
-  const filtered = data.filter((row: any) => JSON.stringify(row).toLowerCase().includes(query.toLower()))
+  const filtered = data.filter((row: any) => JSON.stringify(row).toLowerCase().includes(query.toLowerCase()))
   const add = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     const fd = new FormData(event.currentTarget)
@@ -432,13 +432,13 @@ function GenericTable({ title, type }: { title: string; type: string }) {
     : type === 'payments' ? ['Customer','Email','Outstanding','Status','']
     : ['Order','Customer','Date','Amount','Status','']
   return <>
-    <PageHeader title={title} subtitle={type === 'activity' ? 'Live operations across the workspace' : `Manage ${title.toLower()} records`} action={type === 'customers' ? 'Add customer' : type === 'suppliers' ? 'Add supplier' : undefined} onAction={() => setModal(true)} />
+    <PageHeader title={title} subtitle={type === 'activity' ? 'Live operations across the workspace' : `Manage ${title.toLowerCase()} records`} action={type === 'customers' ? 'Add customer' : type === 'suppliers' ? 'Add supplier' : undefined} onAction={() => setModal(true)} />
     <div className="panel table-panel">
       <div className="table-toolbar"><div className="table-search"><Search size={16}/><input value={query} onChange={e => setQuery(e.target.value)} placeholder={`Search ${title.toLowerCase()}...`}/></div><button className="secondary-button" onClick={() => downloadPdf()}><Download size={16}/>Export</button></div>
       <div className="data-table-wrap"><table className="data-table"><thead><tr>{columns.map(c => <th key={c}>{c}</th>)}</tr></thead><tbody>
         {filtered.slice(0, 12).map((row: any) => <tr key={row.id}>
-          {type === 'customers' && <><td><div className="person-cell"><div className="avatar small">{row.name.split(' ').map((n: string)=>n[0]).slice(0,2).join('')}</div><div><strong>{row.name}</strong><span>{row.email}</span></div></div></td><td>{row.company}</td><td>{row.orders}</td><td>{formatINR(row.spending)}</td><td>{formatINR(row.balance)}</td><td><span className={`status ${row.status.toLower()}`}>{row.status}</span></td></>}
-          {type === 'suppliers' && <><td><strong>{row.company}</strong></td><td><div><strong>{row.contact}</strong><span className="muted">{row.email}</span></div></td><td>{formatINR(row.purchaseValue)}</td><td>{formatINR(row.balance)}</td><td>{row.rating} / 5</td><td><span className={`status ${row.status.toLower()}`}>{row.status}</span></td></>}
+          {type === 'customers' && <><td><div className="person-cell"><div className="avatar small">{row.name.split(' ').map((n: string)=>n[0]).slice(0,2).join('')}</div><div><strong>{row.name}</strong><span>{row.email}</span></div></div></td><td>{row.company}</td><td>{row.orders}</td><td>{formatINR(row.spending)}</td><td>{formatINR(row.balance)}</td><td><span className={`status ${row.status.toLowerCase()}`}>{row.status}</span></td></>}
+          {type === 'suppliers' && <><td><strong>{row.company}</strong></td><td><div><strong>{row.contact}</strong><span className="muted">{row.email}</span></div></td><td>{formatINR(row.purchaseValue)}</td><td>{formatINR(row.balance)}</td><td>{row.rating} / 5</td><td><span className={`status ${row.status.toLowerCase()}`}>{row.status}</span></td></>}
           {(type === 'movements' || type === 'activity') && <><td><strong>{row.id}</strong></td><td>{row.product}</td><td>{row.warehouse}</td><td><span className="status operational">{row.type}</span></td><td className={row.change >= 0 ? 'positive' : 'negative'}>{row.change > 0 ? '+' : ''}{row.change}</td><td>{new Date(row.date).toLocaleDateString('en-IN')}</td></>}
           {type === 'invoices' && <><td><strong>INV-{row.id.replace('SO-','')}</strong></td><td>{row.customer}</td><td>{new Date(row.date).toLocaleDateString('en-IN')}</td><td><strong>{formatINR(row.amount)}</strong></td><td><span className="status delivered">{row.status === 'Cancelled' ? 'Unpaid' : 'Paid'}</span></td><td><button className="row-menu" onClick={() => downloadPdf(row)}><Download size={16}/></button></td></>}
           {type === 'payments' && <><td><strong>{row.name}</strong></td><td>{row.email}</td><td>{formatINR(row.balance)}</td><td><span className="status operational">Recorded</span></td><td><button className="row-menu"><MoreHorizontal size={16}/></button></td></>}
@@ -456,7 +456,7 @@ function PosPage() {
   const [cart, setCart] = useState<{ id: string; qty: number }[]>([])
   const [payment, setPayment] = useState('UPI')
   const [customer, setCustomer] = useState(s.customers[0]?.name || '')
-  const products = s.products.filter(p => p.quantity > 0 && `${p.name} ${p.category}`.toLower().includes(query.toLower())).slice(0, 12)
+  const products = s.products.filter(p => p.quantity > 0 && `${p.name} ${p.category}`.toLowerCase().includes(query.toLowerCase())).slice(0, 12)
   const add = (id: string) => setCart(c => c.some(x => x.id === id) ? c.map(x => x.id === id ? { ...x, qty: x.qty + 1 } : x) : [...c, { id, qty: 1 }])
   const subtotal = cart.reduce((n, item) => n + (s.products.find(p => p.id === item.id)?.sellingPrice || 0) * item.qty, 0)
   const gst = subtotal * 0.18
@@ -512,7 +512,7 @@ function AssistantPage() {
     if (!text.trim()) return
     setMessages(v=>[...v,{role:'user',text}])
     setTimeout(()=>{
-      const lower=text.toLower()
+      const lower=text.toLowerCase()
       let answer=''
       if (lower.includes('low stock')) { const n=s.products.filter(p=>p.status==='Low Stock').slice(0,5); answer=`There are ${s.products.filter(p=>p.status==='Low Stock').length} low-stock products. ${n.map(p=>p.name).join(', ')} need attention.` }
       else if (lower.includes('revenue')) answer=`Your recorded sales revenue is ${formatINR(s.sales.filter(o=>o.status!=='Cancelled').reduce((n,o)=>n+o.amount,0))}.`
@@ -555,5 +555,4 @@ function ProtectedApp() {
 
 export default function App() {
   return <BrowserRouter><Routes><Route path="/login" element={<LoginPage/>}/><Route path="/*" element={<ProtectedApp/>}/></Routes></BrowserRouter>
-}
 }

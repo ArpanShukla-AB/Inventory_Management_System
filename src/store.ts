@@ -25,7 +25,7 @@ function createSeed(): AppState {
     id: `SUP-${String(i + 1).padStart(4, '0')}`,
     company: faker.company.name(),
     contact: faker.person.fullName(),
-    email: faker.internet.email().toLower(), phone: faker.phone.number('98765 #####'),
+    email: faker.internet.email().toLowerCase(), phone: `98765 ${faker.number.int({ min: 10000, max: 99999 })}`,
     address: `${faker.location.city()}, ${faker.location.state({ abbreviated: false })}, India`,
     gstin: `29${faker.string.alphanumeric(10).toUpperCase()}1Z5`,
     orders: faker.number.int({ min: 2, max: 18 }),
@@ -56,8 +56,8 @@ function createSeed(): AppState {
   })
   const customers: Customer[] = Array.from({ length: 100 }, (_, i) => ({
     id: `CUST-${String(i + 1).padStart(4, '0')}`, name: indianNames[i % indianNames.length],
-    company: i % 3 ? faker.company.name() : 'Individual', email: faker.internet.email().toLower(),
-    phone: faker.phone.number('98765 #####'), orders: faker.number.int({ min: 1, max: 24 }),
+    company: i % 3 ? faker.company.name() : 'Individual', email: faker.internet.email().toLowerCase(),
+    phone: `98765 ${faker.number.int({ min: 10000, max: 99999 })}`, orders: faker.number.int({ min: 1, max: 24 }),
     spending: faker.number.int({ min: 30000, max: 1250000 }),
     balance: faker.number.int({ min: 0, max: 180000 }), status: i === 92 ? 'Archived' : 'Active',
   }))
@@ -121,7 +121,7 @@ const initial = (() => {
   }
 })()
 
-export const useStore = create<Store>((set, get) => ({
+export const useStore = create<Store>((set) => ({
   ...initial,
   reset: () => set(createSeed()),
   updateProduct: (product) => set((s) => ({ products: s.products.map(p => p.id === product.id ? product : p) })),

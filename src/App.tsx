@@ -4,8 +4,8 @@ import { BrowserRouter, Navigate, NavLink, Route, Routes, useLocation, useNaviga
 import {
   Archive, BarChart3, Bell, Boxes, ChevronDown, ChevronLeft, ChevronRight,
   CircleDollarSign, ClipboardList, Command, Download, LayoutDashboard, Menu,
-  Moon, MoreHorizontal, Package, PackagePlus, Search, Settings, ShoppingCart,
-  Store, Sun, Truck, UserRound, Users, Warehouse as WarehouseIcon, X,
+  MoreHorizontal, Package, PackagePlus, Search, Settings, ShoppingCart,
+  Store, Truck, UserRound, Users, Warehouse as WarehouseIcon, X,
   ArrowDownRight, ArrowUpRight, CreditCard, ReceiptText, Activity, Bot,
   Plus, SlidersHorizontal, RefreshCw, LogOut, Building2, Undo2
 } from 'lucide-react'
@@ -34,7 +34,6 @@ const navGroups = [
 function AppShell() {
   const [collapsed, setCollapsed] = useState(false)
   const [mobileOpen, setMobileOpen] = useState(false)
-  const [dark, setDark] = useState(() => localStorage.getItem('stockflow-theme') === 'dark')
   const [profileOpen, setProfileOpen] = useState(false)
   const [searchOpen, setSearchOpen] = useState(false)
   const [search, setSearch] = useState('')
@@ -43,9 +42,9 @@ function AppShell() {
   const state = useStore()
 
   useEffect(() => {
-    document.documentElement.dataset.theme = dark ? 'dark' : 'light'
-    localStorage.setItem('stockflow-theme', dark ? 'dark' : 'light')
-  }, [dark])
+    document.documentElement.dataset.theme = 'dark'
+    localStorage.setItem('stockflow-theme', 'dark')
+  }, [])
 
   useEffect(() => {
     const handler = (event: KeyboardEvent) => {
@@ -109,7 +108,6 @@ function AppShell() {
             <Search size={17} /><span>Search anything...</span><kbd><Command size={12} /> K</kbd>
           </button>
           <div className="top-actions">
-            <button className="icon-button" onClick={() => setDark(v => !v)} aria-label="Toggle theme">{dark ? <Sun size={18} /> : <Moon size={18} />}</button>
             <button className="icon-button notification-button" onClick={() => navigate('/notifications')} aria-label="Notifications"><Bell size={18} /><i /></button>
             <div className="profile-wrap">
               <button className="profile-button" onClick={() => setProfileOpen(v => !v)}>
@@ -188,7 +186,7 @@ function Dashboard({ analytics = false }: { analytics?: boolean }) {
     month, sales: 380000 + i * 85000 + (i % 3) * 42000, expenses: 210000 + i * 38000,
   }))
   const categoryData = [...new Set(s.products.map(p => p.category))].slice(0, 6).map((category, i) => ({
-    name: category, value: s.products.filter(p => p.category === category).reduce((n, p) => n + p.quantity, 0), color: ['#4f46e5','#06b6d4','#10b981','#f59e0b','#ec4899','#8b5cf6'][i],
+    name: category, value: s.products.filter(p => p.category === category).reduce((n, p) => n + p.quantity, 0), color: ['#10b981','#06b6d4','#34d399','#f59e0b','#14b8a6','#059669'][i],
   }))
   const warehouseData = s.warehouses.map(w => ({ name: w.code, stock: s.products.filter(p => p.warehouse === w.name).reduce((n, p) => n + p.quantity, 0) }))
 
@@ -210,12 +208,12 @@ function Dashboard({ analytics = false }: { analytics?: boolean }) {
         <div className="panel-header"><div><h3>Revenue overview</h3><p>Monthly revenue and expenses</p></div><button className="icon-button"><MoreHorizontal size={17} /></button></div>
         <ResponsiveContainer width="100%" height={260}>
           <AreaChart data={monthly} margin={{ top: 10, right: 5, left: -15, bottom: 0 }}>
-            <defs><linearGradient id="salesFill" x1="0" y1="0" x2="0" y2="1"><stop offset="5%" stopColor="#635bff" stopOpacity={0.18}/><stop offset="95%" stopColor="#635bff" stopOpacity={0}/></linearGradient></defs>
+            <defs><linearGradient id="salesFill" x1="0" y1="0" x2="0" y2="1"><stop offset="5%" stopColor="#10b981" stopOpacity={0.18}/><stop offset="95%" stopColor="#10b981" stopOpacity={0}/></linearGradient></defs>
             <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--chart-grid)" />
             <XAxis dataKey="month" axisLine={false} tickLine={false} tick={{ fill: 'var(--muted)', fontSize: 12 }} />
             <YAxis axisLine={false} tickLine={false} tick={{ fill: 'var(--muted)', fontSize: 12 }} tickFormatter={v => `₹${v / 100000}L`} />
             <Tooltip formatter={(v) => formatINR(Number(v || 0))} contentStyle={{ borderRadius: 10, border: '1px solid var(--border)' }} />
-            <Area type="monotone" dataKey="sales" stroke="#635bff" strokeWidth={2.5} fill="url(#salesFill)" />
+            <Area type="monotone" dataKey="sales" stroke="#10b981" strokeWidth={2.5} fill="url(#salesFill)" />
             <Line type="monotone" dataKey="expenses" stroke="#f59e0b" strokeWidth={2} dot={false} />
           </AreaChart>
         </ResponsiveContainer>
@@ -235,7 +233,7 @@ function Dashboard({ analytics = false }: { analytics?: boolean }) {
       </div>
       <div className="panel">
         <div className="panel-header"><div><h3>Warehouse stock</h3><p>Available units by location</p></div></div>
-        <ResponsiveContainer width="100%" height={220}><BarChart data={warehouseData} layout="vertical" margin={{ left: 10 }}><CartesianGrid strokeDasharray="3 3" horizontal={false} stroke="var(--chart-grid)"/><XAxis type="number" hide/><YAxis type="category" dataKey="name" axisLine={false} tickLine={false} tick={{ fill: 'var(--muted)', fontSize: 12 }}/><Tooltip/><Bar dataKey="stock" fill="#635bff" radius={[0,5,5,0]} barSize={16}/></BarChart></ResponsiveContainer>
+        <ResponsiveContainer width="100%" height={220}><BarChart data={warehouseData} layout="vertical" margin={{ left: 10 }}><CartesianGrid strokeDasharray="3 3" horizontal={false} stroke="var(--chart-grid)"/><XAxis type="number" hide/><YAxis type="category" dataKey="name" axisLine={false} tickLine={false} tick={{ fill: 'var(--muted)', fontSize: 12 }}/><Tooltip/><Bar dataKey="stock" fill="#10b981" radius={[0,5,5,0]} barSize={16}/></BarChart></ResponsiveContainer>
       </div>
     </div>
   </>
@@ -544,6 +542,9 @@ function LoginPage() {
   const [email,setEmail]=useState('admin@stockflow.demo')
   const [password,setPassword]=useState('Admin@123')
   const [error,setError]=useState('')
+  useEffect(() => {
+    document.documentElement.dataset.theme = 'dark'
+  }, [])
   const login=(event:FormEvent)=>{event.preventDefault();const valid=(email==='admin@stockflow.demo'&&password==='Admin@123')||(email==='manager@stockflow.demo'&&password==='Manager@123')||(email==='staff@stockflow.demo'&&password==='Staff@123');if(valid){localStorage.setItem('stockflow-session',email);navigate('/dashboard')}else setError('Invalid demo credentials')}
   return <div className="login-page"><div className="login-brand"><div className="brand-mark"><Boxes size={23}/></div><strong>Stock<span>Flow</span></strong></div><div className="login-card"><div className="login-heading"><h1>Welcome back</h1><p>Sign in to your inventory workspace</p></div>{error&&<div className="login-error">{error}</div>}<form onSubmit={login}><label>Email address<input type="email" value={email} onChange={e=>setEmail(e.target.value)} required/></label><label>Password<div className="password-input"><input type="password" value={password} onChange={e=>setPassword(e.target.value)} required/><button type="button"><Archive size={16}/></button></div></label><div className="login-options"><label><input type="checkbox" defaultChecked/>Remember me</label><button type="button">Forgot password?</button></div><button className="primary-button full-width" type="submit">Sign in</button></form><div className="demo-accounts"><span>Quick demo login</span><button onClick={()=>{setEmail('admin@stockflow.demo');setPassword('Admin@123')}}>Administrator</button><button onClick={()=>{setEmail('manager@stockflow.demo');setPassword('Manager@123')}}>Manager</button></div><small>This is a frontend demo. Authentication is simulated and not production-secure.</small></div></div>
 }
